@@ -17,26 +17,18 @@ workflows:
           flutter config --enable-ios
           flutter pub get
           
+      - name: Install iOS pods
+        script: |
+          cd restoran_app/ios
+          rm -rf Pods Podfile.lock
+          pod install --repo-update
+          
       - name: Build Flutter iOS app
         script: |
           cd restoran_app
           flutter build ios \
             --release \
-            --verbose
-          
-      - name: Check build output
-        script: |
-          cd restoran_app
-          echo "=== Checking build output ==="
-          find build/ios -type d -name "*.app" 2>/dev/null | head -20
-          
-          if [ -d "build/ios/Release-iphoneos/Runner.app" ]; then
-            echo "✅ Found: build/ios/Release-iphoneos/Runner.app"
-            ls -lh build/ios/Release-iphoneos/Runner.app/
-          else
-            echo "Looking in all directories..."
-            find build -name "*.app" -type d 2>/dev/null
-          fi
+            --verbose 2>&1 | tail -100
           
       - name: Create unsigned IPA
         script: |
