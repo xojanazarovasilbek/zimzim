@@ -26,9 +26,22 @@ workflows:
       - name: Build Flutter iOS app
         script: |
           cd restoran_app
-          flutter build ios \
-            --release \
-            --verbose 2>&1 | tail -100
+          echo "=== Flutter build iOS ==="
+          flutter build ios --release --verbose 2>&1
+          
+      - name: Debug build output
+        script: |
+          cd restoran_app
+          echo "=== Checking if build succeeded ==="
+          if [ -d "build/ios" ]; then
+            echo "✅ build/ios exists"
+            ls -lah build/ios/
+          else
+            echo "❌ build/ios DOES NOT EXIST"
+            echo "Available directories:"
+            ls -lah build/
+            exit 1
+          fi
           
       - name: Create unsigned IPA
         script: |
