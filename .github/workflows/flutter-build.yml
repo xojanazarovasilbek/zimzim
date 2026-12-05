@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-ios:
-    name: Build iOS App
+    name: Build iOS App (Sideload)
     runs-on: macos-latest
     
     steps:
@@ -31,29 +31,38 @@ jobs:
           rm -rf Pods Podfile.lock .symlinks/ Flutter/Flutter.framework Flutter/Flutter.podspec
           pod install --repo-update
         
-      - name: Build iOS
+      - name: Build iOS Sideload Release
         run: |
           cd restoran_app
-          flutter build ios --release --verbose
+          flutter build ios --release --no-codesign --verbose
         
-      - name: Create IPA
+      - name: Create IPA for Sideloadly
         run: |
           cd restoran_app
+          
+          echo "=== Creating IPA for Sideloadly ==="
           mkdir -p build/ipa/Payload
-          if [ -d "build/ios/Release-iphoneos/Runner.app" ]; then
-            cp -r build/ios/Release-iphoneos/Runner.app build/ipa/Payload/
+          
+          APP_PATH="build/ios/Release-iphoneos/Runner.app"
+          if [ -d "$APP_PATH" ]; then
+            cp -r "$APP_PATH" build/ipa/Payload/
+            echo "✅ Copied Runner.app to Payload"
+            
+            # Create IPA without code signing (for Sideloadly)
             cd build/ipa
             zip -r -q restoran_app.ipa Payload/
-            echo "✅ IPA created successfully!"
+            echo "✅ Sideload IPA created successfully!"
+            ls -lh restoran_app.ipa
           else
-            echo "❌ ERROR: Runner.app not found"
+            echo "❌ ERROR: Runner.app not found at $APP_PATH"
+            find build -name "*.app" 2>/dev/null || echo "No .app bundles found"
             exit 1
           fi
         
       - name: Upload iOS IPA
         uses: actions/upload-artifact@v4
         with:
-          name: restoran_app.ipa
+          name: restoran_app-sideload.ipa
           path: restoran_app/build/ipa/restoran_app.ipa
           if-no-files-found: error
 
@@ -116,5 +125,6 @@ jobs:
           name: web-build
           path: restoran_app/build/web/
           if-no-files-found: error
+
 
 
