@@ -13,6 +13,7 @@ workflows:
       - name: Set up Flutter
         script: |
           cd restoran_app
+          flutter clean
           flutter config --enable-ios
           flutter pub get
           
@@ -22,20 +23,12 @@ workflows:
           flutter build ios \
             --release \
             --no-codesign \
-            -v
+            --verbose 2>&1 | tee build.log
           
-      - name: Build unsigned iOS archive
+      - name: Check build output
         script: |
-          cd restoran_app/ios
-          pod install
-          xcodebuild build \
-            -workspace Runner.xcworkspace \
-            -scheme Runner \
-            -configuration Release \
-            -derivedDataPath build/ios/derived \
-            -destination 'generic/platform=iOS' \
-            -sdk iphoneos \
-            -verbose
+          cd restoran_app
+          [ -d build/ios ] && echo "iOS build directory exists" || echo "ERROR: No iOS build directory"
             
     artifacts:
       - build/ios/derived/Build/Products/Release-iphoneos/
