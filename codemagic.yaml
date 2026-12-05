@@ -1,94 +1,4 @@
 workflows:
-  ios-build:
-    name: iOS Build & Deploy
-    instance_type: mac_mini_m2
-    max_build_duration: 60
-    
-    environment:
-      vars:
-        BUNDLE_ID: com.restoran.app
-      cocoapods: default
-      
-    scripts:
-      - name: Set up Flutter
-        script: |
-          cd restoran_app
-          flutter clean
-          flutter config --enable-ios
-          flutter pub get
-          
-      - name: Install iOS pods
-        script: |
-          cd restoran_app/ios
-          rm -rf Pods Podfile.lock
-          pod install --repo-update
-          
-      - name: Build Flutter iOS app
-        script: |
-          cd restoran_app
-          echo "=== Flutter build iOS ==="
-          flutter build ios --release --verbose 2>&1
-          
-      - name: Debug build output
-        script: |
-          cd restoran_app
-          echo "=== Checking if build succeeded ==="
-          if [ -d "build/ios" ]; then
-            echo "✅ build/ios exists"
-            ls -lah build/ios/
-          else
-            echo "❌ build/ios DOES NOT EXIST"
-            echo "Available directories:"
-            ls -lah build/
-            exit 1
-          fi
-          
-      - name: Create unsigned IPA
-        script: |
-          cd restoran_app
-          
-          echo "=== Creating IPA from Flutter iOS build ==="
-          mkdir -p build/ipa
-          
-          # Find the .app bundle
-          APP_PATH=$(find build/ios -type d -name "*.app" | head -1)
-          
-          if [ -z "$APP_PATH" ]; then
-            echo "❌ ERROR: No .app bundle found!"
-            echo "Checking build output:"
-            ls -lah build/ios/
-            exit 1
-          fi
-          
-          echo "✅ Found app at: $APP_PATH"
-          
-          # Create Payload directory
-          mkdir -p build/ipa/Payload
-          cp -r "$APP_PATH" build/ipa/Payload/
-          
-          echo "=== Creating IPA (zip) ==="
-          cd build/ipa
-          zip -r -q restoran_app.ipa Payload/
-          cd ../../..
-          
-          if [ -f build/ipa/restoran_app.ipa ]; then
-            echo "✅ IPA created successfully!"
-            ls -lh build/ipa/restoran_app.ipa
-          else
-            echo "❌ IPA creation failed"
-            exit 1
-          fi
-            
-    artifacts:
-      - restoran_app/build/ipa/*.ipa
-      - restoran_app/build/ipa/*.app
-      - restoran_app/build/ios/Release-iphoneos/
-      
-    publishing:
-      slack:
-        channel: '#builds'
-        notify_on_build_start: true
-        
   android-build:
     name: Android Build
     instance_type: linux_x2
@@ -102,18 +12,17 @@ workflows:
       - name: Set up Flutter
         script: |
           cd restoran_app
+          flutter clean
           flutter config --enable-android
           flutter pub get
           
       - name: Build Flutter Android APK
         script: |
           cd restoran_app
-          flutter build apk \
-            --release \
-            -v
+          flutter build apk --release -v
             
     artifacts:
-      - build/app/outputs/apk/release/*.apk
+      - restoran_app/build/app/outputs/apk/release/*.apk
         
   web-build:
     name: Web Build & Deploy
@@ -127,18 +36,17 @@ workflows:
       - name: Set up Flutter
         script: |
           cd restoran_app
+          flutter clean
           flutter config --enable-web
           flutter pub get
           
       - name: Build web app
         script: |
           cd restoran_app
-          flutter build web \
-            --release \
-            -v
+          flutter build web --release -v
             
     artifacts:
-      - build/web/**
+      - restoran_app/build/web/**
 
 trigger:
   events:
