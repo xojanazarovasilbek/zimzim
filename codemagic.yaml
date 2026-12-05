@@ -33,62 +33,35 @@ workflows:
       - name: Create unsigned IPA
         script: |
           cd restoran_app
-          mkdir -p build/ipa build/ios
           
-          echo "=== Step 1: Create ExportOptions.plist ==="
-          cat > build/ios/ExportOptions.plist << 'EOF'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-              <key>method</key>
-              <string>development</string>
-              <key>signingStyle</key>
-              <string>automatic</string>
-              <key>stripSwiftSymbols</key>
-              <true/>
-          </dict>
-          </plist>
-          EOF
-          cat build/ios/ExportOptions.plist
+          echo "=== Creating IPA from Flutter iOS build ==="
+          mkdir -p build/ipa
           
-          echo "=== Step 2: Archive iOS app ==="
-          cd ios
-          xcodebuild \
-            -workspace Runner.xcworkspace \
-            -scheme Runner \
-            -archivePath ../build/ios/Runner.xcarchive \
-            -configuration Release \
-            -sdk iphoneos \
-            -verbose \
-            archive 2>&1 | head -50
-          
-          if [ -d ../build/ios/Runner.xcarchive ]; then
-            echo "✅ Archive created successfully"
+          # Method 1: Use pre-built app from Flutter
+          if [ -d build/ios/Release-iphoneos/Runner.app ]; then
+            echo "✅ Found Runner.app"
+            
+            # Create Payload directory
+            mkdir -p build/ipa/Payload
+            cp -r build/ios/Release-iphoneos/Runner.app build/ipa/Payload/
+            
+            # Create IPA (zip)
+            cd build/ipa
+            zip -r -q restoran_app.ipa Payload/
+            cd ../../..
+            
+            if [ -f build/ipa/restoran_app.ipa ]; then
+              echo "✅ IPA created successfully!"
+              ls -lh build/ipa/restoran_app.ipa
+            else
+              echo "❌ IPA creation failed"
+              exit 1
+            fi
           else
-            echo "❌ ERROR: Archive failed!"
+            echo "❌ Runner.app not found!"
+            echo "Available build output:"
+            find build/ios -type d -name "*.app" 2>/dev/null || echo "No .app bundles found"
             exit 1
-          fi
-          
-          echo "=== Step 3: Export as IPA ==="
-          xcodebuild \
-            -exportArchive \
-            -archivePath ../build/ios/Runner.xcarchive \
-            -exportOptionsPlist ../build/ios/ExportOptions.plist \
-            -exportPath ../build/ipa/ \
-            -verbose 2>&1 | head -50
-          
-          echo "=== Step 4: Check IPA ==="
-          ls -lah ../build/ipa/
-          
-          if ls ../build/ipa/*.ipa 1> /dev/null 2>&1; then
-            echo "✅ IPA file created successfully!"
-            ls -lh ../build/ipa/*.ipa
-          else
-            echo "❌ IPA not found, trying alternative method..."
-            # Fallback: Copy the app bundle
-            cp -r ../build/ios/Release-iphoneos/Runner.app ../build/ipa/ || true
-            ls -lah ../build/ipa/
           fi
             
     artifacts:
