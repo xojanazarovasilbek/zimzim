@@ -12,25 +12,25 @@ workflows:
     scripts:
       - name: Set up Flutter
         script: |
-          cd restoran_app
+          cd $CM_BUILD_DIR/restoran_app
           flutter clean
           flutter config --enable-ios
           flutter pub get
           
       - name: Install iOS pods
         script: |
-          cd restoran_app/ios
+          cd $CM_BUILD_DIR/restoran_app/ios
           rm -rf Pods Podfile.lock .symlinks/ Flutter/Flutter.framework Flutter/Flutter.podspec
           pod install --repo-update
           
       - name: Build Flutter iOS app
         script: |
-          cd restoran_app
+          cd $CM_BUILD_DIR/restoran_app
           flutter build ios --release --verbose
           
       - name: Check build output
         script: |
-          cd restoran_app
+          cd $CM_BUILD_DIR/restoran_app
           echo "=== Checking build output ==="
           if [ -d "build/ios/Release-iphoneos/Runner.app" ]; then
             echo "✅ Found Runner.app"
@@ -42,7 +42,7 @@ workflows:
           
       - name: Create IPA file
         script: |
-          cd restoran_app
+          cd $CM_BUILD_DIR/restoran_app
           
           echo "=== Creating IPA ==="
           mkdir -p build/ipa/Payload
@@ -71,7 +71,7 @@ workflows:
           fi
             
     artifacts:
-      - restoran_app/build/ipa/restoran_app.ipa
+      - $CM_BUILD_DIR/restoran_app/build/ipa/restoran_app.ipa
       
     publishing:
       slack:
@@ -90,18 +90,18 @@ workflows:
     scripts:
       - name: Set up Flutter
         script: |
-          cd restoran_app
+          cd $CM_BUILD_DIR/restoran_app
           flutter clean
           flutter config --enable-android
           flutter pub get
           
       - name: Build Flutter Android APK
         script: |
-          cd restoran_app
+          cd $CM_BUILD_DIR/restoran_app
           flutter build apk --release -v
             
     artifacts:
-      - restoran_app/build/app/outputs/apk/release/*.apk
+      - $CM_BUILD_DIR/restoran_app/build/app/outputs/apk/release/*.apk
         
   web-build:
     name: Web Build & Deploy
@@ -114,18 +114,18 @@ workflows:
     scripts:
       - name: Set up Flutter
         script: |
-          cd restoran_app
+          cd $CM_BUILD_DIR/restoran_app
           flutter clean
           flutter config --enable-web
           flutter pub get
           
       - name: Build web app
         script: |
-          cd restoran_app
+          cd $CM_BUILD_DIR/restoran_app
           flutter build web --release -v
             
     artifacts:
-      - restoran_app/build/web/**
+      - $CM_BUILD_DIR/restoran_app/build/web/**
 
 trigger:
   events:
