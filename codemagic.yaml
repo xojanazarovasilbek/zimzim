@@ -35,7 +35,7 @@ workflows:
           cd restoran_app
           mkdir -p build/ipa build/ios
           
-          # Create ExportOptions.plist for unsigned IPA
+          echo "=== Step 1: Create ExportOptions.plist ==="
           cat > build/ios/ExportOptions.plist << 'EOF'
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -47,12 +47,12 @@ workflows:
               <string>automatic</string>
               <key>stripSwiftSymbols</key>
               <true/>
-              <key>teamID</key>
-              <string></string>
           </dict>
           </plist>
           EOF
+          cat build/ios/ExportOptions.plist
           
+          echo "=== Step 2: Archive iOS app ==="
           cd ios
           xcodebuild \
             -workspace Runner.xcworkspace \
@@ -60,16 +60,41 @@ workflows:
             -archivePath ../build/ios/Runner.xcarchive \
             -configuration Release \
             -sdk iphoneos \
-            archive
+            -verbose \
+            archive 2>&1 | head -50
           
+          if [ -d ../build/ios/Runner.xcarchive ]; then
+            echo "✅ Archive created successfully"
+          else
+            echo "❌ ERROR: Archive failed!"
+            exit 1
+          fi
+          
+          echo "=== Step 3: Export as IPA ==="
           xcodebuild \
             -exportArchive \
             -archivePath ../build/ios/Runner.xcarchive \
             -exportOptionsPlist ../build/ios/ExportOptions.plist \
-            -exportPath ../build/ipa/ || echo "IPA export completed with warnings"
+            -exportPath ../build/ipa/ \
+            -verbose 2>&1 | head -50
+          
+          echo "=== Step 4: Check IPA ==="
+          ls -lah ../build/ipa/
+          
+          if ls ../build/ipa/*.ipa 1> /dev/null 2>&1; then
+            echo "✅ IPA file created successfully!"
+            ls -lh ../build/ipa/*.ipa
+          else
+            echo "❌ IPA not found, trying alternative method..."
+            # Fallback: Copy the app bundle
+            cp -r ../build/ios/Release-iphoneos/Runner.app ../build/ipa/ || true
+            ls -lah ../build/ipa/
+          fi
             
     artifacts:
       - restoran_app/build/ipa/*.ipa
+      - restoran_app/build/ipa/*.app
+      - restoran_app/build/ios/Release-iphoneos/
       
     publishing:
       slack:
