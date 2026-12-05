@@ -3,111 +3,37 @@ workflows:
     name: iOS Sideload Release
     instance_type: mac_mini_m2
     max_build_duration: 60
-    
+
     environment:
       vars:
         BUNDLE_ID: com.restoran.app
       cocoapods: default
-      
+
     scripts:
       - name: Set up Flutter
         script: |
           cd $CM_BUILD_DIR/restoran_app
           flutter clean
-          flutter config --enable-ios
           flutter pub get
-          
+
       - name: Install iOS pods
         script: |
           cd $CM_BUILD_DIR/restoran_app/ios
-          rm -rf Pods Podfile.lock .symlinks/ Flutter/Flutter.framework Flutter/Flutter.podspec
           pod install --repo-update
-          
+
       - name: Build iOS Sideload Release
         script: |
           cd $CM_BUILD_DIR/restoran_app
-          flutter build ios --release --no-codesign --verbose
-          
+          flutter build ios --release --no-codesign
+
       - name: Create Sideload IPA
         script: |
           cd $CM_BUILD_DIR/restoran_app
-          
-          echo "=== Creating Sideload IPA ==="
           mkdir -p build/ipa/Payload
-          
-          APP_PATH="build/ios/Release-iphoneos/Runner.app"
-          if [ -d "$APP_PATH" ]; then
-            cp -r "$APP_PATH" build/ipa/Payload/
-            echo "✅ Copied Runner.app to Payload"
-            cd build/ipa
-            zip -r -q restoran_app.ipa Payload/
-            echo "✅ Sideload IPA created for Sideloadly!"
-            ls -lh restoran_app.ipa
-          else
-            echo "❌ ERROR: Runner.app not found at $APP_PATH"
-            find build -name "*.app" 2>/dev/null || echo "No .app bundles found"
-            exit 1
-          fi
-            
-    artifacts:
-      - $CM_BUILD_DIR/restoran_app/build/ipa/restoran_app.ipa
-      
-  android-build:
-    name: Android Build
-    instance_type: linux_x2
-    max_build_duration: 60
-    
-    environment:
-      vars:
-        BUNDLE_ID: com.restoran.app
-      
-    scripts:
-      - name: Set up Flutter
-        script: |
-          cd $CM_BUILD_DIR/restoran_app
-          flutter clean
-          flutter config --enable-android
-          flutter pub get
-          
-      - name: Build Flutter Android APK
-        script: |
-          cd $CM_BUILD_DIR/restoran_app
-          flutter build apk --release -v
-            
-    artifacts:
-      - $CM_BUILD_DIR/restoran_app/build/app/outputs/apk/release/*.apk
-        
-  web-build:
-    name: Web Build & Deploy
-    instance_type: linux_x2
-    
-    environment:
-      vars:
-        FLUTTER_WEB: enabled
-        
-    scripts:
-      - name: Set up Flutter
-        script: |
-          cd $CM_BUILD_DIR/restoran_app
-          flutter clean
-          flutter config --enable-web
-          flutter pub get
-          
-      - name: Build web app
-        script: |
-          cd $CM_BUILD_DIR/restoran_app
-          flutter build web --release -v
-            
-    artifacts:
-      - $CM_BUILD_DIR/restoran_app/build/web/**
+          cp -r build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa
+          zip -r -q restoran_app.ipa Payload/
+          ls -lh restoran_app.ipa
 
-trigger:
-  events:
-    - push
-  branch:
-    include:
-      - main
-      - develop
-  skip_ci: false
-
-
+    artifacts:
+      - build/ipa/restoran_app.ipa
