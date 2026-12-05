@@ -1,0 +1,279 @@
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../models/user.dart';
+import '../models/restaurant.dart';
+import '../models/order.dart';
+
+class ApiService {
+  static const String baseUrl = 'http://127.0.0.1:8000/api';
+  static String? _token;
+
+  static Future<String?> getToken() async {
+    if (_token != null) return _token;
+    final prefs = await SharedPreferences.getInstance();
+    _token = prefs.getString('auth_token');
+    return _token;
+  }
+
+  static Future<void> setToken(String token) async {
+    _token = token;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('auth_token', token);
+  }
+
+  static Future<void> clearToken() async {
+    _token = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('auth_token');
+  }
+
+  static Future<Map<String, String>> _getHeaders() async {
+    final token = await getToken();
+    return {
+      'Content-Type': 'application/json',
+      if (token != null) 'Authorization': 'Token $token',
+    };
+  }
+
+  // Auth endpoints
+  static Future<Map<String, dynamic>> login(String username, String password) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/users/login/'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'username': username, 'password': password}),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        await setToken(data['token']);
+        return {'success': true, 'user': User.fromJson(data['user']), 'token': data['token']};
+      } else {
+        return {'success': false, 'error': 'Login failed'};
+      }
+    } catch (e) {
+      return {'success': false, 'error': e.toString()};
+    }
+  }
+
+  static Future<bool> logout() async {
+    try {
+      final headers = await _getHeaders();
+      await http.post(Uri.parse('$baseUrl/users/logout/'), headers: headers);
+      await clearToken();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static Future<User?> getProfile() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/users/profile/'),
+        headers: headers,
+      );
+
+      if (response.statusCode == 200) {
+        return User.fromJson(jsonDecode(response.body));
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static Future<User?> createUser(Map<String, dynamic> userData) async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.post(
+        Uri.parse('$baseUrl/users/'),
+        headers: headers,
+        body: jsonEncode(userData),
+      );
+
+      if (response.statusCode == 201) {
+        return User.fromJson(jsonDecode(response.body));
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Restaurant endpoints
+  static Future<List<Floor>> getFloors() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/restaurants/floors/'),
+        headers: headers,
+      );
+
+      if (response.statusCode == 200) {
+        List<dynamic> data = jsonDecode(response.body);
+        return data.map((floor) => Floor.fromJson(floor)).toList();
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  static Future<List<Table>> getTablesByFloor(int floorId) async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/restaurants/tables/?floor=$floorId'),
+        headers: headers,
+      );
+
+      if (response.statusCode == 200) {
+        List<dynamic> data = jsonDecode(response.body);
+        return data.map((table) => Table.fromJson(table)).toList();
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  static Future<List<MenuCategory>> getMenuCategories() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/restaurants/menu-categories/'),
+        headers: headers,
+      );
+
+      if (response.statusCode == 200) {
+        List<dynamic> data = jsonDecode(response.body);
+        return data.map((category) => MenuCategory.fromJson(category)).toList();
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  // Order endpoints
+  static Future<Order?> createOrder(int tableId, List<Map<String, dynamic>> items) async {
+    try {
+      final headers = await _getHeaders();
+      final body = {
+        'table': tableId,
+        'items': items,
+      };
+      final response = await http.post(
+        Uri.parse('$baseUrl/orders/orders/'),
+        headers: headers,
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode == 201) {
+        return Order.fromJson(jsonDecode(response.body));
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static Future<Order?> getOrder(int orderId) async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/orders/orders/$orderId/'),
+        headers: headers,
+      );
+
+      if (response.statusCode == 200) {
+        return Order.fromJson(jsonDecode(response.body));
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static Future<List<Order>> getActiveOrders() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/orders/orders/active_orders/'),
+        headers: headers,
+      );
+
+      if (response.statusCode == 200) {
+        List<dynamic> data = jsonDecode(response.body);
+        return data.map((order) => Order.fromJson(order)).toList();
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  static Future<bool> addOrderItem(int orderId, int menuItemId, int quantity) async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.post(
+        Uri.parse('$baseUrl/orders/orders/$orderId/add_item/'),
+        headers: headers,
+        body: jsonEncode({'menu_item_id': menuItemId, 'quantity': quantity}),
+      );
+
+      return response.statusCode == 201;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static Future<bool> completeOrder(int orderId) async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.post(
+        Uri.parse('$baseUrl/orders/orders/$orderId/complete/'),
+        headers: headers,
+      );
+
+      return response.statusCode == 200;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static Future<Payment?> createPayment(int orderId, double amount, String method) async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.post(
+        Uri.parse('$baseUrl/orders/payments/'),
+        headers: headers,
+        body: jsonEncode({'order': orderId, 'amount': amount, 'method': method}),
+      );
+
+      if (response.statusCode == 201) {
+        return Payment.fromJson(jsonDecode(response.body));
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static Future<bool> markTableAvailable(int tableId) async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.post(
+        Uri.parse('$baseUrl/restaurants/tables/$tableId/mark_available/'),
+        headers: headers,
+      );
+
+      return response.statusCode == 200;
+    } catch (e) {
+      return false;
+    }
+  }
+}
