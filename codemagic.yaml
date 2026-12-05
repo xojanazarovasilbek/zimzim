@@ -5,9 +5,6 @@ workflows:
     max_build_duration: 60
     
     environment:
-      ios_signing:
-        provisioning_profile_uuid: Encrypted(YOUR_PROVISIONING_PROFILE_UUID)
-        code_signing_identity: Apple Development
       vars:
         BUNDLE_ID: com.restoran.app
         APP_STORE_CONNECT_ISSUER_ID: Encrypted(YOUR_ISSUER_ID)
@@ -28,13 +25,8 @@ workflows:
             --release \
             --no-codesign \
             -v
-            
-      - name: Set up code signing
-        script: |
-          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-          echo $PROVISIONING_PROFILE | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/profile.mobileprovision
           
-      - name: Build and sign iOS app
+      - name: Build unsigned iOS archive
         script: |
           cd ios
           pod install
@@ -44,56 +36,16 @@ workflows:
             -configuration Release \
             -derivedDataPath build/ios/derived \
             -destination 'generic/platform=iOS' \
-            -allowProvisioningUpdates \
-            CODE_SIGN_IDENTITY="Apple Development" \
-            PROVISIONING_PROFILE_SPECIFIER="Restoran App Provisioning Profile"
-            
-      - name: Archive iOS app
-        script: |
-          xcodebuild \
-            -workspace ios/Runner.xcworkspace \
-            -scheme Runner \
-            -archivePath build/ios/Runner.xcarchive \
-            -configuration Release \
-            -derivedDataPath build/ios/derived \
-            -allowProvisioningUpdates \
-            archive
-            
-      - name: Export IPA
-        script: |
-          mkdir -p ~/ExportOptions
-          cat > ~/ExportOptions/ExportOptions.plist << EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-              <key>method</key>
-              <string>ad-hoc</string>
-              <key>signingStyle</key>
-              <string>automatic</string>
-              <key>stripSwiftSymbols</key>
-              <true/>
-              <key>teamID</key>
-              <string>$TEAM_ID</string>
-          </dict>
-          </plist>
-          EOF
-          
-          xcodebuild \
-            -exportArchive \
-            -archivePath build/ios/Runner.xcarchive \
-            -exportOptionsPlist ~/ExportOptions/ExportOptions.plist \
-            -exportPath build/ios/ipa \
-            -allowProvisioningUpdates
+            -sdk iphoneos \
+            -verbose
             
     artifacts:
-      - build/ios/ipa/*.ipa
+      - build/ios/derived/Build/Products/Release-iphoneos/
       
     publishing:
-      app_store_connect:
-        auth: integration
-        submit_to_testflight: true
-        submit_to_app_store: false
+      slack:
+        channel: '#builds'
+        notify_on_build_start: true
         
   android-build:
     name: Android Build
@@ -101,8 +53,6 @@ workflows:
     max_build_duration: 60
     
     environment:
-      android_signing:
-        - keystore_reference
       vars:
         BUNDLE_ID: com.restoran.app
       
@@ -112,26 +62,14 @@ workflows:
           flutter config --enable-android
           flutter pub get
           
-      - name: Build Flutter Android app
+      - name: Build Flutter Android APK
         script: |
           flutter build apk \
             --release \
             -v
             
-      - name: Build Android App Bundle
-        script: |
-          flutter build appbundle \
-            --release \
-            -v
-            
     artifacts:
       - build/app/outputs/apk/release/*.apk
-      - build/app/outputs/bundle/release/*.aab
-      
-    publishing:
-      google_play:
-        credentials: Encrypted(PLAY_STORE_CREDENTIALS)
-        track: internal
         
   web-build:
     name: Web Build & Deploy
@@ -155,11 +93,6 @@ workflows:
             
     artifacts:
       - build/web/**
-      
-    publishing:
-      firebase:
-        firebase_token: Encrypted(FIREBASE_TOKEN)
-        project_id: restoran-app
 
 trigger:
   events:
