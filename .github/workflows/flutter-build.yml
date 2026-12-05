@@ -1,4 +1,4 @@
-name: Flutter iOS Build & Test
+name: Flutter Build & Deploy
 
 on:
   push:
@@ -7,52 +7,18 @@ on:
     branches: [ main, develop ]
 
 jobs:
-  build-ios:
-    name: Build iOS App
-    runs-on: macos-latest
-    
-    steps:
-      - uses: actions/checkout@v3
-      
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.16.0'
-          
-      - name: Get dependencies
-        run: |
-          cd restoran_app
-          flutter pub get
-        
-      - name: Build iOS
-        run: |
-          cd restoran_app
-          flutter build ios --release
-        
-      - name: Create IPA
-        run: |
-          cd restoran_app
-          mkdir -p build/ipa/Payload
-          cp -r build/ios/Release-iphoneos/Runner.app build/ipa/Payload/
-          cd build/ipa && zip -r -q restoran_app.ipa Payload/
-        
-      - name: Upload iOS IPA
-        uses: actions/upload-artifact@v3
-        with:
-          name: restoran_app.ipa
-          path: restoran_app/build/ipa/restoran_app.ipa
-
   build-android:
     name: Build Android App
     runs-on: ubuntu-latest
     
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.16.0'
+          flutter-version: 'latest'
+          cache: true
           
       - name: Get dependencies
         run: |
@@ -62,25 +28,27 @@ jobs:
       - name: Build APK
         run: |
           cd restoran_app
-          flutter build apk --release
+          flutter build apk --release --verbose
         
       - name: Upload APK
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: app-release.apk
           path: restoran_app/build/app/outputs/apk/release/app-release.apk
+          if-no-files-found: error
 
   build-web:
     name: Build Web App
     runs-on: ubuntu-latest
     
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.16.0'
+          flutter-version: 'latest'
+          cache: true
           
       - name: Get dependencies
         run: |
@@ -90,10 +58,12 @@ jobs:
       - name: Build Web
         run: |
           cd restoran_app
-          flutter build web --release
+          flutter build web --release --verbose
         
       - name: Upload Web build
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: web-build
           path: restoran_app/build/web/
+          if-no-files-found: error
+
