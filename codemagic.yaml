@@ -30,10 +30,19 @@ workflows:
         script: |
           cd $CM_BUILD_DIR/restoran_app
           mkdir -p build/ipa/Payload
-          cp -r build/ios/iphoneos/Runner.app build/ipa/Payload/
+          if [ -d "build/ios/iphoneos/Runner.app" ]; then
+            cp -r build/ios/iphoneos/Runner.app build/ipa/Payload/
+          elif [ -d "build/ios/Release-iphoneos/Runner.app" ]; then
+            cp -r build/ios/Release-iphoneos/Runner.app build/ipa/Payload/
+          else
+            echo "ERROR: Runner.app not found!"
+            find build/ios -name "*.app"
+            exit 1
+          fi
           cd build/ipa
           zip -r -q restoran_app.ipa Payload/
+          echo "IPA created:"
           ls -lh restoran_app.ipa
 
     artifacts:
-      - build/ipa/restoran_app.ipa
+      - $CM_BUILD_DIR/restoran_app/build/ipa/restoran_app.ipa
