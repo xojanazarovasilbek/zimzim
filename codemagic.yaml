@@ -22,13 +22,21 @@ workflows:
           cd restoran_app
           flutter build ios \
             --release \
-            --no-codesign \
-            --verbose 2>&1 | tee build.log
+            --verbose
           
       - name: Check build output
         script: |
           cd restoran_app
-          [ -d build/ios ] && echo "iOS build directory exists" || echo "ERROR: No iOS build directory"
+          echo "=== Checking build output ==="
+          find build/ios -type d -name "*.app" 2>/dev/null | head -20
+          
+          if [ -d "build/ios/Release-iphoneos/Runner.app" ]; then
+            echo "✅ Found: build/ios/Release-iphoneos/Runner.app"
+            ls -lh build/ios/Release-iphoneos/Runner.app/
+          else
+            echo "Looking in all directories..."
+            find build -name "*.app" -type d 2>/dev/null
+          fi
           
       - name: Create unsigned IPA
         script: |
@@ -37,30 +45,32 @@ workflows:
           echo "=== Creating IPA from Flutter iOS build ==="
           mkdir -p build/ipa
           
-          # Method 1: Use pre-built app from Flutter
-          if [ -d build/ios/Release-iphoneos/Runner.app ]; then
-            echo "✅ Found Runner.app"
-            
-            # Create Payload directory
-            mkdir -p build/ipa/Payload
-            cp -r build/ios/Release-iphoneos/Runner.app build/ipa/Payload/
-            
-            # Create IPA (zip)
-            cd build/ipa
-            zip -r -q restoran_app.ipa Payload/
-            cd ../../..
-            
-            if [ -f build/ipa/restoran_app.ipa ]; then
-              echo "✅ IPA created successfully!"
-              ls -lh build/ipa/restoran_app.ipa
-            else
-              echo "❌ IPA creation failed"
-              exit 1
-            fi
+          # Find the .app bundle
+          APP_PATH=$(find build/ios -type d -name "*.app" | head -1)
+          
+          if [ -z "$APP_PATH" ]; then
+            echo "❌ ERROR: No .app bundle found!"
+            echo "Checking build output:"
+            ls -lah build/ios/
+            exit 1
+          fi
+          
+          echo "✅ Found app at: $APP_PATH"
+          
+          # Create Payload directory
+          mkdir -p build/ipa/Payload
+          cp -r "$APP_PATH" build/ipa/Payload/
+          
+          echo "=== Creating IPA (zip) ==="
+          cd build/ipa
+          zip -r -q restoran_app.ipa Payload/
+          cd ../../..
+          
+          if [ -f build/ipa/restoran_app.ipa ]; then
+            echo "✅ IPA created successfully!"
+            ls -lh build/ipa/restoran_app.ipa
           else
-            echo "❌ Runner.app not found!"
-            echo "Available build output:"
-            find build/ios -type d -name "*.app" 2>/dev/null || echo "No .app bundles found"
+            echo "❌ IPA creation failed"
             exit 1
           fi
             
