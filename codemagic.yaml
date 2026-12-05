@@ -7,7 +7,6 @@ workflows:
     environment:
       vars:
         BUNDLE_ID: com.restoran.app
-      xcode: 14.3.1
       cocoapods: default
       
     scripts:
