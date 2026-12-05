@@ -7,9 +7,6 @@ workflows:
     environment:
       vars:
         BUNDLE_ID: com.restoran.app
-        APP_STORE_CONNECT_ISSUER_ID: Encrypted(YOUR_ISSUER_ID)
-        APP_STORE_CONNECT_KEY_IDENTIFIER: Encrypted(YOUR_KEY_ID)
-        APP_STORE_CONNECT_PRIVATE_KEY: Encrypted(YOUR_PRIVATE_KEY)
       xcode: 15.0
       cocoapods: default
       
