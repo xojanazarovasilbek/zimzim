@@ -1,4 +1,83 @@
 workflows:
+  ios-build:
+    name: iOS Build & Deploy
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    
+    environment:
+      vars:
+        BUNDLE_ID: com.restoran.app
+      cocoapods: default
+      
+    scripts:
+      - name: Set up Flutter
+        script: |
+          cd restoran_app
+          flutter clean
+          flutter config --enable-ios
+          flutter pub get
+          
+      - name: Install iOS pods
+        script: |
+          cd restoran_app/ios
+          rm -rf Pods Podfile.lock .symlinks/ Flutter/Flutter.framework Flutter/Flutter.podspec
+          pod install --repo-update
+          
+      - name: Build Flutter iOS app
+        script: |
+          cd restoran_app
+          flutter build ios --release --verbose
+          
+      - name: Check build output
+        script: |
+          cd restoran_app
+          echo "=== Checking build output ==="
+          if [ -d "build/ios/Release-iphoneos/Runner.app" ]; then
+            echo "✅ Found Runner.app"
+            ls -lah build/ios/Release-iphoneos/Runner.app
+          else
+            echo "Available iOS build files:"
+            find build/ios -type d | head -20
+          fi
+          
+      - name: Create IPA file
+        script: |
+          cd restoran_app
+          
+          echo "=== Creating IPA ==="
+          mkdir -p build/ipa/Payload
+          
+          # Find and copy the .app bundle
+          APP_PATH="build/ios/Release-iphoneos/Runner.app"
+          if [ -d "$APP_PATH" ]; then
+            cp -r "$APP_PATH" build/ipa/Payload/
+            echo "✅ Copied Runner.app to Payload"
+          else
+            echo "❌ ERROR: Runner.app not found at $APP_PATH"
+            exit 1
+          fi
+          
+          # Create IPA (zip with .ipa extension)
+          cd build/ipa
+          zip -r -q -x "*.DS_Store" "Payload/.DS_Store" restoran_app.ipa Payload/
+          
+          # Verify IPA created
+          if [ -f "restoran_app.ipa" ]; then
+            echo "✅ IPA created successfully!"
+            ls -lh restoran_app.ipa
+          else
+            echo "❌ Failed to create IPA"
+            exit 1
+          fi
+            
+    artifacts:
+      - restoran_app/build/ipa/restoran_app.ipa
+      
+    publishing:
+      slack:
+        channel: '#builds'
+        notify_on_build_start: true
+        
   android-build:
     name: Android Build
     instance_type: linux_x2
