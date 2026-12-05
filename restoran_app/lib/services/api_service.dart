@@ -122,7 +122,7 @@ class ApiService {
     }
   }
 
-  static Future<List<Table>> getTablesByFloor(int floorId) async {
+  static Future<List<RestaurantTable>> getTablesByFloor(int floorId) async {
     try {
       final headers = await _getHeaders();
       final response = await http.get(
@@ -132,7 +132,7 @@ class ApiService {
 
       if (response.statusCode == 200) {
         List<dynamic> data = jsonDecode(response.body);
-        return data.map((table) => Table.fromJson(table)).toList();
+        return data.map((table) => RestaurantTable.fromJson(table)).toList();
       }
       return [];
     } catch (e) {

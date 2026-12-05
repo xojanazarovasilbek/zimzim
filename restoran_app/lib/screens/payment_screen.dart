@@ -25,13 +25,13 @@ class _PaymentScreenState extends State<PaymentScreen> {
   Future<void> _processPayment(Order order) async {
     setState(() => _isProcessing = true);
 
-    final success = await ApiService.createPayment(
+    final payment = await ApiService.createPayment(
       order.id,
       order.totalAmount,
       _selectedMethod,
     );
 
-    if (success) {
+    if (payment != null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('To\'lov amalga oshirildi')),

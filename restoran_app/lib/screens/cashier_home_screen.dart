@@ -55,7 +55,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: (context) async {
+        onRefresh: () async {
           _refreshOrders();
         },
         child: FutureBuilder<List<Order>>(

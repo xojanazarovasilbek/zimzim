@@ -50,14 +50,14 @@ class MenuCategory {
   }
 }
 
-class Table {
+class RestaurantTable {
   final int id;
   final int tableNumber;
   final int capacity;
   final bool isAvailable;
   final int floorId;
 
-  Table({
+  RestaurantTable({
     required this.id,
     required this.tableNumber,
     required this.capacity,
@@ -65,8 +65,8 @@ class Table {
     required this.floorId,
   });
 
-  factory Table.fromJson(Map<String, dynamic> json) {
-    return Table(
+  factory RestaurantTable.fromJson(Map<String, dynamic> json) {
+    return RestaurantTable(
       id: json['id'],
       tableNumber: json['table_number'],
       capacity: json['capacity'] ?? 4,
@@ -80,7 +80,7 @@ class Floor {
   final int id;
   final String name;
   final int order;
-  final List<Table> tables;
+  final List<RestaurantTable> tables;
 
   Floor({
     required this.id,
@@ -91,7 +91,7 @@ class Floor {
 
   factory Floor.fromJson(Map<String, dynamic> json) {
     var tablesList = (json['tables'] as List?)
-        ?.map((table) => Table.fromJson(table))
+        ?.map((table) => RestaurantTable.fromJson(table))
         .toList() ?? [];
     return Floor(
       id: json['id'],

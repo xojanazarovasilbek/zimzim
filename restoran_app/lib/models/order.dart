@@ -1,3 +1,5 @@
+import 'restaurant.dart';
+
 class OrderItem {
   final int id;
   final MenuItem menuItem;
@@ -23,7 +25,7 @@ class OrderItem {
 
 class Order {
   final int id;
-  final Table table;
+  final RestaurantTable table;
   final String status;
   final double totalAmount;
   final List<OrderItem> items;
@@ -44,7 +46,7 @@ class Order {
         .toList() ?? [];
     return Order(
       id: json['id'],
-      table: Table.fromJson(json['table'] is Map ? json['table'] : {'id': json['table'], 'table_number': 0, 'capacity': 4, 'is_available': true, 'floor': 0}),
+      table: RestaurantTable.fromJson(json['table'] is Map ? json['table'] : {'id': json['table'], 'table_number': 0, 'capacity': 4, 'is_available': true, 'floor': 0}),
       status: json['status'],
       totalAmount: double.parse(json['total_amount'].toString()),
       items: itemsList,
