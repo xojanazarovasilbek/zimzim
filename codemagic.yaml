@@ -10,6 +10,19 @@ workflows:
       cocoapods: default
       
     scripts:
+      - name: Debug - Show directory structure
+        script: |
+          echo "=== Current directory ==="
+          pwd
+          echo "=== CM_BUILD_DIR ==="
+          echo $CM_BUILD_DIR
+          echo "=== Listing build directory ==="
+          ls -la $CM_BUILD_DIR
+          echo "=== Listing restoran_app ==="
+          ls -la $CM_BUILD_DIR/restoran_app
+          echo "=== Listing lib ==="
+          ls -la $CM_BUILD_DIR/restoran_app/lib
+          
       - name: Set up Flutter
         script: |
           cd $CM_BUILD_DIR/restoran_app
