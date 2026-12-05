@@ -12,11 +12,13 @@ workflows:
     scripts:
       - name: Set up Flutter
         script: |
+          cd restoran_app
           flutter config --enable-ios
           flutter pub get
           
       - name: Build Flutter iOS app
         script: |
+          cd restoran_app
           flutter build ios \
             --release \
             --no-codesign \
@@ -24,7 +26,7 @@ workflows:
           
       - name: Build unsigned iOS archive
         script: |
-          cd ios
+          cd restoran_app/ios
           pod install
           xcodebuild build \
             -workspace Runner.xcworkspace \
@@ -55,11 +57,13 @@ workflows:
     scripts:
       - name: Set up Flutter
         script: |
+          cd restoran_app
           flutter config --enable-android
           flutter pub get
           
       - name: Build Flutter Android APK
         script: |
+          cd restoran_app
           flutter build apk \
             --release \
             -v
@@ -78,11 +82,13 @@ workflows:
     scripts:
       - name: Set up Flutter
         script: |
+          cd restoran_app
           flutter config --enable-web
           flutter pub get
           
       - name: Build web app
         script: |
+          cd restoran_app
           flutter build web \
             --release \
             -v
