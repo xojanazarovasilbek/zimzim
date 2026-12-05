@@ -7,6 +7,56 @@ on:
     branches: [ main, develop ]
 
 jobs:
+  build-ios:
+    name: Build iOS App
+    runs-on: macos-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 'latest'
+          cache: true
+          
+      - name: Get dependencies
+        run: |
+          cd restoran_app
+          flutter pub get
+        
+      - name: Install iOS pods
+        run: |
+          cd restoran_app/ios
+          rm -rf Pods Podfile.lock .symlinks/ Flutter/Flutter.framework Flutter/Flutter.podspec
+          pod install --repo-update
+        
+      - name: Build iOS
+        run: |
+          cd restoran_app
+          flutter build ios --release --verbose
+        
+      - name: Create IPA
+        run: |
+          cd restoran_app
+          mkdir -p build/ipa/Payload
+          if [ -d "build/ios/Release-iphoneos/Runner.app" ]; then
+            cp -r build/ios/Release-iphoneos/Runner.app build/ipa/Payload/
+            cd build/ipa
+            zip -r -q restoran_app.ipa Payload/
+            echo "✅ IPA created successfully!"
+          else
+            echo "❌ ERROR: Runner.app not found"
+            exit 1
+          fi
+        
+      - name: Upload iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: restoran_app.ipa
+          path: restoran_app/build/ipa/restoran_app.ipa
+          if-no-files-found: error
+
   build-android:
     name: Build Android App
     runs-on: ubuntu-latest
@@ -66,4 +116,5 @@ jobs:
           name: web-build
           path: restoran_app/build/web/
           if-no-files-found: error
+
 

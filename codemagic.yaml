@@ -1,4 +1,57 @@
 workflows:
+  ios-build:
+    name: iOS Build & Deploy
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    
+    environment:
+      vars:
+        BUNDLE_ID: com.restoran.app
+      cocoapods: default
+      
+    scripts:
+      - name: Set up Flutter
+        script: |
+          cd $CM_BUILD_DIR/restoran_app
+          flutter clean
+          flutter config --enable-ios
+          flutter pub get
+          
+      - name: Install iOS pods
+        script: |
+          cd $CM_BUILD_DIR/restoran_app/ios
+          rm -rf Pods Podfile.lock .symlinks/ Flutter/Flutter.framework Flutter/Flutter.podspec
+          pod install --repo-update
+          
+      - name: Build Flutter iOS app
+        script: |
+          cd $CM_BUILD_DIR/restoran_app
+          flutter build ios --release --verbose
+          
+      - name: Create IPA file
+        script: |
+          cd $CM_BUILD_DIR/restoran_app
+          
+          echo "=== Creating IPA ==="
+          mkdir -p build/ipa/Payload
+          
+          APP_PATH="build/ios/Release-iphoneos/Runner.app"
+          if [ -d "$APP_PATH" ]; then
+            cp -r "$APP_PATH" build/ipa/Payload/
+            echo "✅ Copied Runner.app to Payload"
+            cd build/ipa
+            zip -r -q restoran_app.ipa Payload/
+            echo "✅ IPA created successfully!"
+            ls -lh restoran_app.ipa
+          else
+            echo "❌ ERROR: Runner.app not found at $APP_PATH"
+            find build -name "*.app" 2>/dev/null || echo "No .app bundles found"
+            exit 1
+          fi
+            
+    artifacts:
+      - $CM_BUILD_DIR/restoran_app/build/ipa/restoran_app.ipa
+      
   android-build:
     name: Android Build
     instance_type: linux_x2
@@ -56,3 +109,4 @@ trigger:
       - main
       - develop
   skip_ci: false
+
