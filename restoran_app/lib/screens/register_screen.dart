@@ -37,7 +37,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     try {
       final user = await ApiService.createUser({
-        'username': _usernameController.text,
+        'username': _usernameController.text.trim(),
+        'email': '${_usernameController.text.trim()}@restoran.local',
         'password': _passwordController.text,
         'first_name': _firstNameController.text,
         'last_name': _lastNameController.text,
@@ -58,9 +59,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
         setState(() => _error = 'Foydalanuvchi yaratishda xato');
       }
     } catch (e) {
-      setState(() => _error = e.toString());
+      if (mounted) {
+        setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+      }
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 

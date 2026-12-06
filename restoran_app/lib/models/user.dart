@@ -21,10 +21,10 @@ class User {
     return User(
       id: json['id'],
       username: json['username'],
-      email: json['email'],
+      email: json['email'] ?? '',
       firstName: json['first_name'] ?? '',
       lastName: json['last_name'] ?? '',
-      role: json['role'],
+      role: json['role'] ?? '',
       phone: json['phone'],
     );
   }

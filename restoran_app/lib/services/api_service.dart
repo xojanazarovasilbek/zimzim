@@ -6,7 +6,7 @@ import '../models/restaurant.dart';
 import '../models/order.dart';
 
 class ApiService {
-  static const String baseUrl = 'http://127.0.0.1:8000/api';
+  static const String baseUrl = 'http://172.20.10.2:8000/api';
   static String? _token;
 
   static Future<String?> getToken() async {
@@ -86,21 +86,32 @@ class ApiService {
   }
 
   static Future<User?> createUser(Map<String, dynamic> userData) async {
-    try {
-      final headers = await _getHeaders();
-      final response = await http.post(
-        Uri.parse('$baseUrl/users/'),
-        headers: headers,
-        body: jsonEncode(userData),
-      );
+    final headers = await _getHeaders();
+    final response = await http.post(
+      Uri.parse('$baseUrl/users/'),
+      headers: headers,
+      body: jsonEncode(userData),
+    );
 
-      if (response.statusCode == 201) {
-        return User.fromJson(jsonDecode(response.body));
-      }
-      return null;
-    } catch (e) {
-      return null;
+    if (response.statusCode == 201 || response.statusCode == 200) {
+      return User.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
     }
+    throw Exception(_extractError(response));
+  }
+
+  static String _extractError(http.Response response) {
+    try {
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      if (data is Map) {
+        final msgs = data.entries.map((e) {
+          final v = e.value;
+          final text = v is List ? v.join(', ') : v.toString();
+          return e.key == 'detail' || e.key == 'error' ? text : '${e.key}: $text';
+        });
+        if (msgs.isNotEmpty) return msgs.join('\n');
+      }
+    } catch (_) {}
+    return 'Server xatosi (${response.statusCode})';
   }
 
   // Restaurant endpoints
