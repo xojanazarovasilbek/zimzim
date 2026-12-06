@@ -61,7 +61,7 @@ class _TableDetailScreenState extends State<TableDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Stol #$widget.tableId - Zakasi Olish'),
+        title: Text('Stol #${widget.tableId} - Zakasi Olish'),
       ),
       body: Row(
         children: [

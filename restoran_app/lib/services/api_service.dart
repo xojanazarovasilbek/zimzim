@@ -114,6 +114,88 @@ class ApiService {
     return 'Server xatosi (${response.statusCode})';
   }
 
+  // Manager endpoints
+  static Future<dynamic> _send(String method, String path, [Map<String, dynamic>? body]) async {
+    final headers = await _getHeaders();
+    final uri = Uri.parse('$baseUrl/$path');
+    final encoded = body == null ? null : jsonEncode(body);
+    late http.Response response;
+    switch (method) {
+      case 'POST':
+        response = await http.post(uri, headers: headers, body: encoded);
+        break;
+      case 'PATCH':
+        response = await http.patch(uri, headers: headers, body: encoded);
+        break;
+      case 'DELETE':
+        response = await http.delete(uri, headers: headers);
+        break;
+      default:
+        response = await http.get(uri, headers: headers);
+    }
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (response.bodyBytes.isEmpty) return null;
+      return jsonDecode(utf8.decode(response.bodyBytes));
+    }
+    throw Exception(_extractError(response));
+  }
+
+  static Future<List<User>> getUsers() async {
+    final data = await _send('GET', 'users/') as List;
+    return data.map((u) => User.fromJson(u)).toList();
+  }
+
+  static Future<void> deleteUser(int id) => _send('DELETE', 'users/$id/');
+
+  static Future<List<Floor>> getFloorsOrThrow() async {
+    final data = await _send('GET', 'restaurants/floors/') as List;
+    return data.map((f) => Floor.fromJson(f)).toList();
+  }
+
+  static Future<void> createFloor(String name, int order) =>
+      _send('POST', 'restaurants/floors/', {'name': name, 'order': order});
+
+  static Future<void> deleteFloor(int id) => _send('DELETE', 'restaurants/floors/$id/');
+
+  static Future<void> createTable(int floorId, int number, int capacity) => _send(
+      'POST', 'restaurants/tables/',
+      {'floor': floorId, 'table_number': number, 'capacity': capacity});
+
+  static Future<void> deleteTable(int id) => _send('DELETE', 'restaurants/tables/$id/');
+
+  static Future<List<MenuCategory>> getMenuOrThrow() async {
+    final data = await _send('GET', 'restaurants/menu-categories/') as List;
+    return data.map((c) => MenuCategory.fromJson(c)).toList();
+  }
+
+  static Future<void> createMenuCategory(String name) =>
+      _send('POST', 'restaurants/menu-categories/', {'name': name});
+
+  static Future<void> deleteMenuCategory(int id) =>
+      _send('DELETE', 'restaurants/menu-categories/$id/');
+
+  static Future<void> createMenuItem(int categoryId, String name, String price, String description) =>
+      _send('POST', 'restaurants/menu-items/', {
+        'category': categoryId,
+        'name': name,
+        'price': price,
+        'description': description,
+      });
+
+  static Future<void> deleteMenuItem(int id) => _send('DELETE', 'restaurants/menu-items/$id/');
+
+  static Future<void> setMenuItemAvailable(int id, bool value) =>
+      _send('PATCH', 'restaurants/menu-items/$id/', {'is_available': value});
+
+  static Future<List<Order>> getAllOrders() async {
+    final data = await _send('GET', 'orders/orders/') as List;
+    return data.map((o) => Order.fromJson(o)).toList();
+  }
+
+  static Future<Map<String, dynamic>> getStats() async {
+    return Map<String, dynamic>.from(await _send('GET', 'orders/orders/stats/'));
+  }
+
   // Restaurant endpoints
   static Future<List<Floor>> getFloors() async {
     try {

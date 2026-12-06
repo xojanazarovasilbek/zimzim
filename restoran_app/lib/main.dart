@@ -8,6 +8,7 @@ import 'screens/manager_home_screen.dart';
 import 'screens/table_detail_screen.dart';
 import 'screens/payment_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/manager_screens.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,6 +32,12 @@ class RestoranliqApp extends StatelessWidget {
         routes: {
           '/login': (context) => const LoginScreen(),
           '/profile': (context) => const ProfileScreen(),
+          '/users': (context) => const UsersScreen(),
+          '/restaurant': (context) => const FloorsScreen(),
+          '/tables': (context) => const TablesAdminScreen(),
+          '/menu': (context) => const MenuAdminScreen(),
+          '/orders': (context) => const OrdersAdminScreen(),
+          '/stats': (context) => const StatsScreen(),
         },
         onGenerateRoute: (settings) {
           if (settings.name == '/home') {

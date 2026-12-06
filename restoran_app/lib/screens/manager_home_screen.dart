@@ -89,9 +89,7 @@ class _ManagerHomeScreenState extends State<ManagerHomeScreen> {
               'Statistika',
               Icons.bar_chart,
               () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Tez orada...')),
-                );
+                Navigator.pushNamed(context, '/stats');
               },
             ),
           ],

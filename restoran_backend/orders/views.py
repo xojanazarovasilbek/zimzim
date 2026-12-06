@@ -13,6 +13,24 @@ class OrderViewSet(viewsets.ModelViewSet):
     serializer_class = OrderSerializer
 
     @action(detail=False, methods=['get'])
+    def stats(self, request):
+        from django.db.models import F, Sum
+        from django.utils import timezone
+
+        today = timezone.localdate()
+        paid = Payment.objects.filter(created_at__date=today)
+        top = (OrderItem.objects.values(name=F('menu_item__name'))
+               .annotate(qty=Sum('quantity')).order_by('-qty')[:5])
+        return Response({
+            'today_revenue': float(paid.aggregate(s=Sum('amount'))['s'] or 0),
+            'total_revenue': float(Payment.objects.aggregate(s=Sum('amount'))['s'] or 0),
+            'today_orders': Order.objects.filter(created_at__date=today).count(),
+            'active_orders': Order.objects.exclude(status='paid').count(),
+            'paid_orders': Order.objects.filter(status='paid').count(),
+            'top_items': list(top),
+        })
+
+    @action(detail=False, methods=['get'])
     def active_orders(self, request):
         orders = self.get_queryset().exclude(status='paid').order_by('-created_at')
         return Response(self.get_serializer(orders, many=True).data)
