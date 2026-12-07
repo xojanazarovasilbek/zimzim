@@ -1,5 +1,7 @@
 from django.contrib import admin
 
-from .models import Floor, MenuCategory, MenuItem, RestaurantTable
+from .models import (Floor, MenuCategory, MenuItem, Restaurant, RestaurantTable,
+                     SubscriptionPayment)
 
-admin.site.register([Floor, RestaurantTable, MenuCategory, MenuItem])
+admin.site.register([Restaurant, SubscriptionPayment, Floor, RestaurantTable, MenuCategory,
+                     MenuItem])

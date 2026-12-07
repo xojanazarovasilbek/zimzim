@@ -1,0 +1,15 @@
+{% extends 'web/base.html' %}
+{% block title %}Zakazlar{% endblock %}
+{% block content %}
+{% for o in orders %}
+<div class="card">
+  <div class="row">
+    <b>#{{ o.id }} · Stol {{ o.table.table_number }}</b>
+    <span class="badge {% if o.status == 'paid' %}ok{% else %}warn{% endif %}">{{ o.get_status_display }}</span>
+    <span class="muted">{{ o.created_at|date:"d.m.Y H:i" }}{% if o.waiter %} · {{ o.waiter.get_full_name|default:o.waiter.username }}{% endif %}</span>
+    <b style="margin-left:auto">{{ o.total_amount|floatformat:0 }} so'm</b>
+  </div>
+  <p class="muted">{% for i in o.items.all %}{{ i.menu_item.name }} ×{{ i.quantity }}{% if i.status == 'ready' %} ✓{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+</div>
+{% empty %}<p class="muted">Zakazlar yo'q</p>{% endfor %}
+{% endblock %}

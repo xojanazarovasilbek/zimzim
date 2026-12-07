@@ -6,6 +6,10 @@ class User {
   final String lastName;
   final String role;
   final String? phone;
+  final int? restaurantId;
+  final String? restaurantName;
+  final int? categoryId;
+  final String? categoryName;
 
   User({
     required this.id,
@@ -15,6 +19,10 @@ class User {
     required this.lastName,
     required this.role,
     this.phone,
+    this.restaurantId,
+    this.restaurantName,
+    this.categoryId,
+    this.categoryName,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -26,6 +34,10 @@ class User {
       lastName: json['last_name'] ?? '',
       role: json['role'] ?? '',
       phone: json['phone'],
+      restaurantId: json['restaurant'],
+      restaurantName: json['restaurant_name'],
+      categoryId: json['category'],
+      categoryName: json['category_name'],
     );
   }
 

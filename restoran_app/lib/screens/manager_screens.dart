@@ -110,7 +110,62 @@ class _UsersScreenState extends State<UsersScreen> {
 
   void _reload() => setState(() => _future = ApiService.getUsers());
 
-  static const _roles = {'manager': 'Menejer', 'waiter': 'Ofitsiant', 'cashier': 'Kassir'};
+  static const _roles = {
+    'manager': 'Menejer',
+    'waiter': 'Ofitsiant',
+    'cashier': 'Kassir',
+    'kitchen': 'Oshxona',
+  };
+
+  Future<void> _changeRole(User u) async {
+    var role = u.role;
+    int? categoryId = u.categoryId;
+    final categories = await ApiService.getMenuOrThrow().catchError((_) => <MenuCategory>[]);
+    if (!mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: Text('${u.username} - rolni o\'zgartirish'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                value: _roles.containsKey(role) ? role : 'waiter',
+                items: [
+                  for (final e in _roles.entries)
+                    DropdownMenuItem(value: e.key, child: Text(e.value)),
+                ],
+                onChanged: (v) => setLocal(() => role = v ?? role),
+              ),
+              if (role == 'kitchen')
+                DropdownButtonFormField<int?>(
+                  value: categoryId,
+                  decoration: const InputDecoration(labelText: 'Kategoriya'),
+                  items: [
+                    const DropdownMenuItem<int?>(value: null, child: Text('Hammasi')),
+                    for (final c in categories)
+                      DropdownMenuItem<int?>(value: c.id, child: Text(c.name)),
+                  ],
+                  onChanged: (v) => setLocal(() => categoryId = v),
+                ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Bekor')),
+            ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Saqlash')),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ApiService.updateUserRole(u.id, role, role == 'kitchen' ? categoryId : null);
+      _reload();
+    } catch (e) {
+      if (mounted) _toast(context, _clean(e), error: true);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -133,7 +188,9 @@ class _UsersScreenState extends State<UsersScreen> {
             return ListTile(
               leading: const CircleAvatar(child: Icon(Icons.person)),
               title: Text(u.username),
-              subtitle: Text('${u.firstName} ${u.lastName} - ${_roles[u.role] ?? u.role}'),
+              onTap: () => _changeRole(u),
+              subtitle: Text('${u.firstName} ${u.lastName} - ${_roles[u.role] ?? u.role}'
+                  '${u.categoryName != null ? ' (${u.categoryName})' : ''}'),
               trailing: IconButton(
                 icon: const Icon(Icons.delete, color: Colors.red),
                 onPressed: () async {

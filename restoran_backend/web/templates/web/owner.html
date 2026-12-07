@@ -1,0 +1,49 @@
+{% extends 'web/base.html' %}
+{% block title %}Restoranlar{% endblock %}
+{% block content %}
+<div class="card">
+  <h3>Yangi restoran</h3>
+  <form method="post" class="row">{% csrf_token %}
+    <input type="hidden" name="action" value="add">
+    <input name="name" placeholder="Restoran nomi" required>
+    <input name="monthly_fee" type="number" min="0" placeholder="Oylik to'lov" style="width:140px">
+    <button>Qo'shish</button>
+    <span class="muted">Jami tushum: {{ total_paid|floatformat:0 }} so'm</span>
+  </form>
+</div>
+{% for r in restaurants %}
+<div class="card">
+  <div class="row">
+    <span class="big">{{ r.name }}</span>
+    {% if not r.is_active %}<span class="badge bad">To'xtatilgan</span>
+    {% elif r.subscription_ok %}<span class="badge ok">Faol</span>
+    {% else %}<span class="badge warn">To'lov muddati tugagan</span>{% endif %}
+  </div>
+  <p class="muted">To'langan muddat: {{ r.paid_until|default:"-" }} · Oylik: {{ r.monthly_fee|floatformat:0 }} so'm · Xodimlar: {{ r.staff.count }}</p>
+  <div class="row">
+    <form method="post" class="row">{% csrf_token %}
+      <input type="hidden" name="action" value="pay"><input type="hidden" name="id" value="{{ r.id }}">
+      <input name="amount" type="number" min="0" value="{{ r.monthly_fee|floatformat:0 }}" style="width:120px">
+      <input name="months" type="number" min="1" value="1" style="width:60px"> oy
+      <button class="green">To'lov qabul qilish</button>
+    </form>
+    <form method="post" class="inline">{% csrf_token %}
+      <input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="{{ r.id }}">
+      <button class="gray">{% if r.is_active %}To'xtatish{% else %}Yoqish{% endif %}</button>
+    </form>
+    <a href="{% url 'web:owner_payments' r.pk %}">To'lovlar tarixi</a>
+    <form method="post" class="inline" onsubmit="return confirm('Restoran va barcha ma\'lumotlari o\'chiriladi. Davom etasizmi?')">{% csrf_token %}
+      <input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ r.id }}">
+      <button class="red">O'chirish</button>
+    </form>
+  </div>
+  <form method="post" class="row" style="margin-top:8px">{% csrf_token %}
+    <input type="hidden" name="action" value="add_manager"><input type="hidden" name="id" value="{{ r.id }}">
+    <input name="username" placeholder="Menejer logini" required>
+    <input name="password" type="password" placeholder="Parol" required>
+    <input name="first_name" placeholder="Ismi"><input name="last_name" placeholder="Familiyasi">
+    <button>Menejer yaratish</button>
+  </form>
+</div>
+{% empty %}<p class="muted">Hali restoran yo'q.</p>{% endfor %}
+{% endblock %}

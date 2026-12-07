@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import '../models/restaurant.dart';
 import '../services/api_service.dart';
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({Key? key}) : super(key: key);
+  // Dastur egasi restoran menejerini yaratganda restoran id beriladi
+  final int? restaurantId;
+
+  const RegisterScreen({Key? key, this.restaurantId}) : super(key: key);
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -14,9 +18,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _firstNameController = TextEditingController();
   final _lastNameController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  String _selectedRole = 'waiter';
+  late String _selectedRole = widget.restaurantId != null ? 'manager' : 'waiter';
+  List<MenuCategory> _categories = [];
+  int? _categoryId;
   bool _isLoading = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.restaurantId == null) {
+      ApiService.getMenuOrThrow().then((c) {
+        if (mounted) setState(() => _categories = c);
+      }).catchError((_) {});
+    }
+  }
 
   @override
   void dispose() {
@@ -43,6 +59,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         'first_name': _firstNameController.text,
         'last_name': _lastNameController.text,
         'role': _selectedRole,
+        if (widget.restaurantId != null) 'restaurant': widget.restaurantId,
+        if (_selectedRole == 'kitchen') 'category': _categoryId,
       });
 
       if (user != null) {
@@ -163,26 +181,47 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
-                DropdownButtonFormField<String>(
-                  value: _selectedRole,
-                  decoration: InputDecoration(
-                    labelText: 'Rol',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                if (widget.restaurantId == null)
+                  DropdownButtonFormField<String>(
+                    value: _selectedRole,
+                    decoration: InputDecoration(
+                      labelText: 'Rol',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      prefixIcon: const Icon(Icons.work),
                     ),
-                    prefixIcon: const Icon(Icons.work),
+                    items: const [
+                      DropdownMenuItem(value: 'manager', child: Text('Menejer')),
+                      DropdownMenuItem(value: 'waiter', child: Text('Ofitsiant')),
+                      DropdownMenuItem(value: 'cashier', child: Text('Kassir')),
+                      DropdownMenuItem(value: 'kitchen', child: Text('Oshxona (shashlikchi, oshpaz...)')),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() => _selectedRole = value);
+                      }
+                    },
                   ),
-                  items: const [
-                    DropdownMenuItem(value: 'manager', child: Text('Menejer')),
-                    DropdownMenuItem(value: 'waiter', child: Text('Ofitsiant')),
-                    DropdownMenuItem(value: 'cashier', child: Text('Kassir')),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() => _selectedRole = value);
-                    }
-                  },
-                ),
+                if (_selectedRole == 'kitchen') ...[
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<int?>(
+                    value: _categoryId,
+                    decoration: InputDecoration(
+                      labelText: 'Qaysi kategoriya zakazlarini ko\'radi',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      prefixIcon: const Icon(Icons.local_fire_department),
+                    ),
+                    items: [
+                      const DropdownMenuItem<int?>(value: null, child: Text('Hammasi')),
+                      for (final c in _categories)
+                        DropdownMenuItem<int?>(value: c.id, child: Text(c.name)),
+                    ],
+                    onChanged: (value) => setState(() => _categoryId = value),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 if (_error != null)
                   Padding(

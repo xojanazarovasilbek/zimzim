@@ -1,0 +1,20 @@
+{% extends 'web/base.html' %}
+{% block title %}Kassa{% endblock %}
+{% block content %}
+<div class="grid">
+{% for o in orders %}
+  <div class="card">
+    <div class="row"><span class="big">Stol {{ o.table.table_number }}</span><span class="muted" style="margin-left:auto">#{{ o.id }}</span></div>
+    <table>
+      {% for i in o.items.all %}<tr><td>{{ i.menu_item.name }}</td><td>×{{ i.quantity }}</td><td>{% widthratio i.quantity 1 i.price %}</td></tr>{% endfor %}
+    </table>
+    <p class="big">Jami: {{ o.total_amount|floatformat:0 }} so'm</p>
+    <form method="post" class="row">{% csrf_token %}
+      <input type="hidden" name="id" value="{{ o.id }}">
+      <select name="method"><option value="cash">Naqd</option><option value="card">Karta</option></select>
+      <button class="green">To'lovni qabul qilish</button>
+    </form>
+  </div>
+{% empty %}<p class="muted">To'lanmagan zakaz yo'q</p>{% endfor %}
+</div>
+{% endblock %}

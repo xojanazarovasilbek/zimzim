@@ -12,7 +12,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = OrderItem
-        fields = ['id', 'menu_item', 'quantity', 'price']
+        fields = ['id', 'menu_item', 'quantity', 'price', 'status']
 
 
 class OrderSerializer(serializers.ModelSerializer):
@@ -32,15 +32,18 @@ class OrderSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def create(self, validated_data):
+        user = self.context['request'].user
+        if validated_data['table'].floor.restaurant_id != user.restaurant_id:
+            raise serializers.ValidationError({'table': 'Stol topilmadi'})
         raw_items = self.initial_data.get('items', [])
         order = Order.objects.create(
             table=validated_data['table'],
-            waiter=self.context['request'].user,
+            waiter=user,
         )
         for raw in raw_items:
             menu_id = raw.get('menu_item_id') or raw.get('menu_item')
             try:
-                menu_item = MenuItem.objects.get(pk=menu_id)
+                menu_item = MenuItem.objects.get(pk=menu_id, category__restaurant=user.restaurant)
             except MenuItem.DoesNotExist:
                 raise serializers.ValidationError({'items': f'Menu {menu_id} topilmadi'})
             OrderItem.objects.create(

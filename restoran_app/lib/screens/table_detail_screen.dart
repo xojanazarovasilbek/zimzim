@@ -101,6 +101,21 @@ class _TableDetailScreenState extends State<TableDetailScreen> {
                         ),
                         ...category.items.map((item) {
                           return ListTile(
+                            leading: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: SizedBox(
+                                width: 56,
+                                height: 56,
+                                child: (item.image != null && item.image!.isNotEmpty)
+                                    ? Image.network(
+                                        item.image!,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) =>
+                                            const Icon(Icons.restaurant_menu),
+                                      )
+                                    : const Icon(Icons.restaurant_menu),
+                              ),
+                            ),
                             title: Text(item.name),
                             subtitle: Text('${item.price} so\'m'),
                             enabled: item.isAvailable,

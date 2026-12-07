@@ -1,0 +1,35 @@
+{% extends 'web/base.html' %}
+{% block title %}Stol {{ table.table_number }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'web:waiter' %}">← Stollar</a></p>
+<h2>Stol {{ table.table_number }}</h2>
+{% if order %}
+<div class="card">
+  <b>Joriy zakaz #{{ order.id }}</b> — {{ order.total_amount|floatformat:0 }} so'm
+  <table>
+    {% for i in order.items.all %}
+    <tr><td>{{ i.menu_item.name }}</td><td>×{{ i.quantity }}</td>
+      <td>{% if i.status == 'ready' %}<span class="badge ok">Tayyor</span>{% else %}<span class="badge warn">Tayyorlanmoqda</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+<form method="post">{% csrf_token %}
+  {% for c in categories %}
+  <div class="cat-title"><h2>{{ c.name }}</h2></div>
+  <div class="dishes">
+    {% for i in c.items.all %}{% if i.is_available %}
+    <div class="dish">
+      <div class="pic">{% if i.photo %}<img src="{{ i.photo.url }}" alt="{{ i.name }}">{% elif i.image %}<img src="{{ i.image }}" alt="{{ i.name }}">{% else %}🍽{% endif %}</div>
+      <div class="body">
+        <div class="name">{{ i.name }}</div>
+        <div class="price">{{ i.price|floatformat:0 }} so'm</div>
+        <input type="number" min="0" name="qty_{{ i.id }}" value="0" style="width:100%;box-sizing:border-box" title="Soni">
+      </div>
+    </div>
+    {% endif %}{% endfor %}
+  </div>
+  {% endfor %}
+  <p><button class="green" style="padding:12px 24px;font-size:16px">{% if order %}Qo'shib yuborish{% else %}Zakaz berish{% endif %}</button></p>
+</form>
+{% endblock %}

@@ -9,6 +9,9 @@ import 'screens/table_detail_screen.dart';
 import 'screens/payment_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/manager_screens.dart';
+import 'screens/shift_screen.dart';
+import 'screens/kitchen_home_screen.dart';
+import 'screens/owner_home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +36,7 @@ class RestoranliqApp extends StatelessWidget {
           '/login': (context) => const LoginScreen(),
           '/profile': (context) => const ProfileScreen(),
           '/users': (context) => const UsersScreen(),
+          '/shift': (context) => const ShiftScreen(),
           '/restaurant': (context) => const FloorsScreen(),
           '/tables': (context) => const TablesAdminScreen(),
           '/menu': (context) => const MenuAdminScreen(),
@@ -50,6 +54,10 @@ class RestoranliqApp extends StatelessWidget {
                   return const CashierHomeScreen();
                 } else if (userRole == 'manager') {
                   return const ManagerHomeScreen();
+                } else if (userRole == 'kitchen') {
+                  return const KitchenHomeScreen();
+                } else if (userRole == 'owner') {
+                  return const OwnerHomeScreen();
                 }
                 return const LoginScreen();
               },

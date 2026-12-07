@@ -1,0 +1,15 @@
+{% extends 'web/base.html' %}
+{% block title %}Statistika{% endblock %}
+{% block content %}
+<div class="grid">
+  <div class="card"><div class="muted">Bugungi tushum</div><div class="big">{{ today_revenue|floatformat:0 }} so'm</div></div>
+  <div class="card"><div class="muted">Jami tushum</div><div class="big">{{ total_revenue|floatformat:0 }} so'm</div></div>
+  <div class="card"><div class="muted">Bugungi zakazlar</div><div class="big">{{ today_orders }}</div></div>
+  <div class="card"><div class="muted">Faol zakazlar</div><div class="big">{{ active_orders }}</div></div>
+  <div class="card"><div class="muted">To'langan zakazlar</div><div class="big">{{ paid_orders }}</div></div>
+</div>
+<div class="card">
+  <h3>Eng ko'p sotilganlar</h3>
+  <table>{% for t in top %}<tr><td>{{ t.name }}</td><td>{{ t.qty }} ta</td></tr>{% empty %}<tr><td class="muted">Ma'lumot yo'q</td></tr>{% endfor %}</table>
+</div>
+{% endblock %}

@@ -28,6 +28,9 @@ class OrderItem(models.Model):
     menu_item = models.ForeignKey(MenuItem, on_delete=models.PROTECT)
     quantity = models.PositiveIntegerField(default=1)
     price = models.DecimalField(max_digits=10, decimal_places=2)
+    status = models.CharField(max_length=10, default='new',
+                              choices=[('new', 'New'), ('ready', 'Ready')])
+    ready_at = models.DateTimeField(null=True, blank=True)
 
 
 class Payment(models.Model):

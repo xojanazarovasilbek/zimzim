@@ -1,0 +1,12 @@
+{% extends 'web/base.html' %}
+{% block title %}Kirish{% endblock %}
+{% block content %}
+<div class="card" style="max-width:360px;margin:60px auto">
+  <h2>Restoran - Kirish</h2>
+  <form method="post">{% csrf_token %}
+    <p><input name="username" placeholder="Login" style="width:100%;box-sizing:border-box" required autofocus></p>
+    <p><input name="password" type="password" placeholder="Parol" style="width:100%;box-sizing:border-box" required></p>
+    <button style="width:100%">Kirish</button>
+  </form>
+</div>
+{% endblock %}

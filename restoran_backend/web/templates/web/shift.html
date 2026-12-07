@@ -1,0 +1,40 @@
+{% extends 'web/base.html' %}
+{% block title %}Smena{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="row">
+    <span class="big">{% if shift %}Smena ochiq{% else %}Smena yopiq{% endif %}</span>
+    {% if shift %}<span class="badge ok">{{ shift.opened_at|date:"d.m.Y H:i" }} dan</span>{% else %}<span class="badge bad">Xodimlar kira olmaydi</span>{% endif %}
+  </div>
+  <p class="muted">Ofitsiant, kassir va oshxona xodimlari faqat ochiq smenaga biriktirilgan bo'lsa tizimda ishlay oladi. Smena yopilsa hammasi tizimdan chiqariladi.</p>
+  <form method="post">{% csrf_token %}
+    <table>
+      <tr><th style="width:40px"></th><th>Xodim</th><th>Rol</th></tr>
+      {% for u in staff %}
+      <tr>
+        <td><input type="checkbox" name="staff" value="{{ u.id }}" id="u{{ u.id }}" {% if u.on_duty %}checked{% endif %}></td>
+        <td><label for="u{{ u.id }}">{{ u.get_full_name|default:u.username }} <span class="muted">({{ u.username }})</span></label></td>
+        <td>{{ u.role_name }}{% if u.category %} · {{ u.category.name }}{% endif %}</td>
+      </tr>
+      {% empty %}<tr><td colspan="3" class="muted">Avval Xodimlar sahifasida xodim yarating.</td></tr>{% endfor %}
+    </table>
+    <p class="row">
+      {% if shift %}
+        <button name="action" value="save" class="green">Xodimlarni saqlash</button>
+        <button name="action" value="close" class="red" onclick="return confirm('Smena yopilsinmi? Hamma xodim tizimdan chiqariladi.')">Smenani yopish</button>
+      {% else %}
+        <button name="action" value="open" class="green">Smenani ochish</button>
+      {% endif %}
+    </p>
+  </form>
+</div>
+{% if history %}
+<div class="card">
+  <h3>Oxirgi smenalar</h3>
+  <table>
+    <tr><th>Boshlandi</th><th>Tugadi</th><th>Xodimlar</th></tr>
+    {% for h in history %}<tr><td>{{ h.opened_at|date:"d.m.Y H:i" }}</td><td>{{ h.closed_at|date:"d.m.Y H:i" }}</td><td>{% for s in h.staff.all %}{{ s.username }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>{% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

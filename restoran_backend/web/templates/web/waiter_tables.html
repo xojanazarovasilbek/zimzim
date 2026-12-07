@@ -1,0 +1,16 @@
+{% extends 'web/base.html' %}
+{% block title %}Stollar{% endblock %}
+{% block content %}
+{% for f in floors %}
+<div class="card">
+  <h3>{{ f.name }}</h3>
+  <div class="row">
+    {% for t in f.tables.all %}
+      <a href="{% url 'web:waiter_table' t.pk %}" style="text-decoration:none">
+        <span class="badge {% if t.is_available %}ok{% else %}bad{% endif %}" style="font-size:16px;padding:14px 20px;display:inline-block">Stol {{ t.table_number }}</span>
+      </a>
+    {% empty %}<span class="muted">Stol yo'q</span>{% endfor %}
+  </div>
+</div>
+{% empty %}<p class="muted">Qavat yo'q. Menejer qavat va stol qo'shishi kerak.</p>{% endfor %}
+{% endblock %}

@@ -99,6 +99,10 @@ class ProfileScreen extends StatelessWidget {
 
   String _getRoleName(String role) {
     switch (role) {
+      case 'owner':
+        return 'Dastur egasi';
+      case 'kitchen':
+        return 'Oshxona';
       case 'manager':
         return 'Menejer';
       case 'waiter':

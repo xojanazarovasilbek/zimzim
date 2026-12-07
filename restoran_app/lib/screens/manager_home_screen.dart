@@ -54,6 +54,14 @@ class _ManagerHomeScreenState extends State<ManagerHomeScreen> {
             ),
             _buildMenuCard(
               context,
+              'Smena',
+              Icons.schedule,
+              () {
+                Navigator.pushNamed(context, '/shift');
+              },
+            ),
+            _buildMenuCard(
+              context,
               'Restoran',
               Icons.restaurant,
               () {

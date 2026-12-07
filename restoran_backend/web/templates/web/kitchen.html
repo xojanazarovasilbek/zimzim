@@ -1,0 +1,23 @@
+{% extends 'web/base.html' %}
+{% block title %}Oshxona{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="5">{% endblock %}
+{% block content %}
+<h2>{{ user.category.name|default:"Barcha taomlar" }} - cheklar <span class="muted" style="font-size:14px">(5 soniyada yangilanadi)</span></h2>
+<div class="grid">
+{% for t in tickets %}
+  <div class="card" style="border-left:6px solid #ef6c00">
+    <div class="row"><span class="big">Stol {{ t.order.table.table_number }}</span>
+      <span class="muted" style="margin-left:auto">#{{ t.order.id }} · {{ t.order.created_at|date:"H:i" }}</span></div>
+    {% if t.order.waiter %}<div class="muted">Ofitsiant: {{ t.order.waiter.get_full_name|default:t.order.waiter.username }}</div>{% endif %}
+    <hr>
+    {% for i in t.items %}
+      <div class="row" style="justify-content:space-between;font-size:18px;padding:3px 0"><span>{{ i.menu_item.name }}</span><b>×{{ i.quantity }}</b></div>
+    {% endfor %}
+    <form method="post" style="margin-top:10px">{% csrf_token %}
+      <input type="hidden" name="id" value="{{ t.order.id }}">
+      <button class="green" style="width:100%;padding:10px">✓ Tayyor</button>
+    </form>
+  </div>
+{% empty %}<p class="muted">Yangi zakaz yo'q</p>{% endfor %}
+</div>
+{% endblock %}

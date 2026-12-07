@@ -1,0 +1,12 @@
+{% extends 'web/base.html' %}
+{% block content %}
+<p><a href="{% url 'web:owner' %}">← Restoranlar</a></p>
+<div class="card">
+  <h3>{{ restaurant.name }} - to'lovlar</h3>
+  <table>
+    <tr><th>Sana</th><th>Summa</th><th>Oy</th></tr>
+    {% for p in payments %}<tr><td>{{ p.created_at|date:"d.m.Y H:i" }}</td><td>{{ p.amount|floatformat:0 }} so'm</td><td>{{ p.months }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">To'lovlar yo'q</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

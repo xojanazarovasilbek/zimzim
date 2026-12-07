@@ -1,0 +1,49 @@
+{% extends 'web/base.html' %}
+{% block title %}Xodimlar{% endblock %}
+{% block content %}
+<div class="card">
+  <h3>Yangi xodim</h3>
+  <form method="post" class="row">{% csrf_token %}
+    <input name="username" placeholder="Login" required>
+    <input name="password" type="password" placeholder="Parol (6+)" required>
+    <input name="first_name" placeholder="Ismi"><input name="last_name" placeholder="Familiyasi">
+    <select name="role" required>
+      {% for key, name in roles.items %}<option value="{{ key }}">{{ name }}</option>{% endfor %}
+    </select>
+    <select name="category" title="Oshxona xodimi qaysi kategoriyani ko'radi">
+      <option value="">Oshxona: hamma kategoriya</option>
+      {% for c in categories %}<option value="{{ c.id }}">Oshxona: {{ c.name }}</option>{% endfor %}
+    </select>
+    <button>Yaratish</button>
+  </form>
+</div>
+<div class="card">
+  <table>
+    <tr><th>Login</th><th>Ism</th><th>Rol (o'zgartirish mumkin)</th><th></th></tr>
+    {% for u in staff %}
+    <tr>
+      <td>{{ u.username }}</td><td>{{ u.get_full_name }}</td>
+      <td>
+        <form method="post" class="row">{% csrf_token %}
+          <input type="hidden" name="action" value="set_role"><input type="hidden" name="id" value="{{ u.id }}">
+          <select name="role">
+            {% for key, name in roles.items %}<option value="{{ key }}" {% if key == u.role %}selected{% endif %}>{{ name }}</option>{% endfor %}
+          </select>
+          <select name="category" title="Faqat oshxona uchun">
+            <option value="">Hamma kategoriya</option>
+            {% for c in categories %}<option value="{{ c.id }}" {% if c.id == u.category_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+          </select>
+          <button class="gray">Saqlash</button>
+        </form>
+      </td>
+      <td>
+        <form method="post" class="inline" onsubmit="return confirm('O\'chirilsinmi?')">{% csrf_token %}
+          <input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ u.id }}">
+          <button class="red">O'chirish</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}<tr><td colspan="4" class="muted">Xodimlar yo'q</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

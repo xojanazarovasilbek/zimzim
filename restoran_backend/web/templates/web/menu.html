@@ -1,0 +1,55 @@
+{% extends 'web/base.html' %}
+{% block title %}Menyu{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="post" class="row">{% csrf_token %}
+    <input type="hidden" name="action" value="add_category">
+    <input name="name" placeholder="Yangi kategoriya (masalan Shashlik)" required style="width:280px">
+    <button>Kategoriya qo'shish</button>
+  </form>
+</div>
+{% for c in categories %}
+<div class="cat-title">
+  <h2>{{ c.name }}</h2>
+  <form method="post" class="inline" onsubmit="return confirm('Kategoriya va undagi taomlar o\'chirilsinmi?')">{% csrf_token %}
+    <input type="hidden" name="action" value="delete_category"><input type="hidden" name="id" value="{{ c.id }}">
+    <button class="red" style="padding:3px 8px">O'chirish</button>
+  </form>
+</div>
+<div class="dishes">
+  {% for i in c.items.all %}
+  <div class="dish {% if not i.is_available %}off{% endif %}">
+    <div class="pic">
+      {% if i.photo %}<img src="{{ i.photo.url }}" alt="{{ i.name }}">{% elif i.image %}<img src="{{ i.image }}" alt="{{ i.name }}">{% else %}🍽{% endif %}
+      <span class="badge tag {% if i.is_available %}ok{% else %}bad{% endif %}">{% if i.is_available %}Bor{% else %}Tugagan{% endif %}</span>
+    </div>
+    <div class="body">
+      <div class="name">{{ i.name }}</div>
+      <div class="price">{{ i.price|floatformat:0 }} so'm</div>
+      <div class="acts">
+        <form method="post" class="inline">{% csrf_token %}
+          <input type="hidden" name="action" value="toggle_item"><input type="hidden" name="id" value="{{ i.id }}">
+          <button class="gray">{% if i.is_available %}Tugadi{% else %}Bor{% endif %}</button>
+        </form>
+        <form method="post" class="inline" onsubmit="return confirm('O\'chirilsinmi?')">{% csrf_token %}
+          <input type="hidden" name="action" value="delete_item"><input type="hidden" name="id" value="{{ i.id }}">
+          <button class="red">O'chirish</button>
+        </form>
+      </div>
+      <form method="post" enctype="multipart/form-data">{% csrf_token %}
+        <input type="hidden" name="action" value="set_photo"><input type="hidden" name="id" value="{{ i.id }}">
+        <input class="upload" type="file" name="photo" accept="image/*" required onchange="this.form.submit()" title="Rasm yuklash">
+      </form>
+    </div>
+  </div>
+  {% empty %}<span class="muted">Taom yo'q</span>{% endfor %}
+</div>
+<form method="post" enctype="multipart/form-data" class="card row" style="margin-top:12px">{% csrf_token %}
+  <input type="hidden" name="action" value="add_item"><input type="hidden" name="category" value="{{ c.id }}">
+  <input name="name" placeholder="Taom nomi" required>
+  <input name="price" type="number" min="0" step="0.01" placeholder="Narxi" required style="width:110px">
+  <input type="file" name="photo" accept="image/*">
+  <button>Taom qo'shish</button>
+</form>
+{% endfor %}
+{% endblock %}

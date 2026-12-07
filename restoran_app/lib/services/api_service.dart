@@ -50,7 +50,12 @@ class ApiService {
         await setToken(data['token']);
         return {'success': true, 'user': User.fromJson(data['user']), 'token': data['token']};
       } else {
-        return {'success': false, 'error': 'Login failed'};
+        String message = 'Login failed';
+        try {
+          final body = jsonDecode(utf8.decode(response.bodyBytes));
+          if (body is Map && body['error'] != null) message = body['error'].toString();
+        } catch (_) {}
+        return {'success': false, 'error': message};
       }
     } catch (e) {
       return {'success': false, 'error': e.toString()};
@@ -146,6 +151,54 @@ class ApiService {
   }
 
   static Future<void> deleteUser(int id) => _send('DELETE', 'users/$id/');
+
+  static Future<void> updateUserRole(int id, String role, int? categoryId) =>
+      _send('PATCH', 'users/$id/', {'role': role, 'category': categoryId});
+
+  // Smena
+  static Future<Map<String, dynamic>?> getCurrentShift() async {
+    final data = await _send('GET', 'restaurants/shifts/current/');
+    return data == null ? null : Map<String, dynamic>.from(data);
+  }
+
+  static Future<void> openShift(List<int> staff) =>
+      _send('POST', 'restaurants/shifts/open/', {'staff': staff});
+
+  static Future<void> setShiftStaff(List<int> staff) =>
+      _send('POST', 'restaurants/shifts/set_staff/', {'staff': staff});
+
+  static Future<void> closeShift() => _send('POST', 'restaurants/shifts/close/');
+
+  // Oshxona (shashlikchi va h.k.)
+  static Future<List<Map<String, dynamic>>> getKitchenTickets() async {
+    final data = await _send('GET', 'orders/orders/kitchen/') as List;
+    return data.map((t) => Map<String, dynamic>.from(t)).toList();
+  }
+
+  static Future<void> markTicketReady(int orderId) =>
+      _send('POST', 'orders/orders/$orderId/mark_ready/');
+
+  // Dastur egasi
+  static Future<List<Map<String, dynamic>>> getRestaurants() async {
+    final data = await _send('GET', 'restaurants/restaurants/') as List;
+    return data.map((r) => Map<String, dynamic>.from(r)).toList();
+  }
+
+  static Future<void> createRestaurant(String name, String monthlyFee) =>
+      _send('POST', 'restaurants/restaurants/', {'name': name, 'monthly_fee': monthlyFee});
+
+  static Future<void> setRestaurantActive(int id, bool value) =>
+      _send('PATCH', 'restaurants/restaurants/$id/', {'is_active': value});
+
+  static Future<void> deleteRestaurant(int id) => _send('DELETE', 'restaurants/restaurants/$id/');
+
+  static Future<void> payRestaurant(int id, String amount, int months) =>
+      _send('POST', 'restaurants/restaurants/$id/pay/', {'amount': amount, 'months': months});
+
+  static Future<List<Map<String, dynamic>>> getRestaurantPayments(int id) async {
+    final data = await _send('GET', 'restaurants/restaurants/$id/payments/') as List;
+    return data.map((p) => Map<String, dynamic>.from(p)).toList();
+  }
 
   static Future<List<Floor>> getFloorsOrThrow() async {
     final data = await _send('GET', 'restaurants/floors/') as List;

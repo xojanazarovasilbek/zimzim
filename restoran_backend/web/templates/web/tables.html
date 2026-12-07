@@ -1,0 +1,38 @@
+{% extends 'web/base.html' %}
+{% block title %}Stollar{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="post" class="row">{% csrf_token %}
+    <input type="hidden" name="action" value="add_floor">
+    <input name="name" placeholder="Qavat nomi" required>
+    <input name="order" type="number" placeholder="Tartib" style="width:80px">
+    <button>Qavat qo'shish</button>
+  </form>
+</div>
+{% for f in floors %}
+<div class="card">
+  <div class="row">
+    <span class="big">{{ f.name }}</span>
+    <form method="post" class="inline" onsubmit="return confirm('Qavat o\'chirilsinmi?')">{% csrf_token %}
+      <input type="hidden" name="action" value="delete_floor"><input type="hidden" name="id" value="{{ f.id }}">
+      <button class="red">O'chirish</button>
+    </form>
+  </div>
+  <div class="row" style="margin:8px 0">
+    {% for t in f.tables.all %}
+    <form method="post" class="inline">{% csrf_token %}
+      <input type="hidden" name="action" value="delete_table"><input type="hidden" name="id" value="{{ t.id }}">
+      <span class="badge {% if t.is_available %}ok{% else %}bad{% endif %}">Stol {{ t.table_number }} ({{ t.capacity }})</span>
+      <button class="red" style="padding:1px 6px">×</button>
+    </form>
+    {% endfor %}
+  </div>
+  <form method="post" class="row">{% csrf_token %}
+    <input type="hidden" name="action" value="add_table"><input type="hidden" name="floor" value="{{ f.id }}">
+    <input name="table_number" type="number" min="1" placeholder="Stol №" required>
+    <input name="capacity" type="number" min="1" placeholder="O'rin" value="4">
+    <button>Stol qo'shish</button>
+  </form>
+</div>
+{% endfor %}
+{% endblock %}
